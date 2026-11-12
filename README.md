@@ -1,201 +1,83 @@
 <div align="center">
 
-<br />
+<img src="docs/media/hero.svg" alt="MeetMind — AI meeting notes and action tracker" width="100%">
 
-<img src="https://img.shields.io/badge/Status-Live-22c55e?style=for-the-badge&logoColor=white" alt="status" />
-<img src="https://img.shields.io/badge/Next.js-14.2-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="nextjs" />
-<img src="https://img.shields.io/badge/TypeScript-3178c6?style=for-the-badge&logo=typescript&logoColor=white" alt="typescript" />
-<img src="https://img.shields.io/badge/Tailwind_CSS-3.4-38bdf8?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="tailwind" />
-<img src="https://img.shields.io/badge/Supabase-Database-3ecf8e?style=for-the-badge&logo=supabase&logoColor=white" alt="supabase" />
-<img src="https://img.shields.io/badge/BullMQ-Redis-d82c20?style=for-the-badge&logo=redis&logoColor=white" alt="bullmq" />
-<img src="https://img.shields.io/badge/Vercel-Deployed-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="vercel" />
+<p>
+  <a href="https://meetmind-ebon.vercel.app/en"><img alt="Live" src="https://img.shields.io/badge/live-open%20MeetMind-7c8cff?style=for-the-badge&labelColor=070818"></a>
+  <img alt="Turborepo" src="https://img.shields.io/badge/Turborepo-web%20%2B%20worker-4ee6b0?style=for-the-badge&labelColor=070818">
+  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-realtime-ff8ab3?style=for-the-badge&labelColor=070818">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-7c8cff?style=for-the-badge&labelColor=070818">
+</p>
 
-<br /><br />
+<p><em>Upload a meeting recording and get a transcript, a summary of decisions and a list of action items,<br>
+assigned to people and mailed to every participant.</em></p>
 
-```
-███╗   ███╗███████╗███████╗████████╗███╗   ███╗██╗███╗   ██╗██████╗
-████╗ ████║██╔════╝██╔════╝╚══██╔══╝████╗ ████║██║████╗  ██║██╔══██╗
-██╔████╔██║█████╗  █████╗     ██║   ██╔████╔██║██║██╔██╗ ██║██║  ██║
-██║╚██╔╝██║██╔══╝  ██╔══╝     ██║   ██║╚██╔╝██║██║██║╚██╗██║██║  ██║
-██║ ╚═╝ ██║███████╗███████╗   ██║   ██║ ╚═╝ ██║██║██║ ╚████║██████╔╝
-╚═╝     ╚═╝╚══════╝╚══════╝   ╚═╝   ╚═╝     ╚═╝╚═╝╚═╝  ╚═══╝╚═════╝
-```
-
-### **MeetMind** — Yapay Zeka Destekli Toplantı Asistanı & Transkripsiyon
-
-**Ses kayıtlarını saniyeler içinde yazıya dök** · Toplantı özetleri · Aksiyon takibi · Katılımcılara otomatik e-posta.
-
-[🚀 Canlı Demo](https://meetmind-ebon.vercel.app) · [✉️ Resend API](https://resend.com) · [💳 Lemon Squeezy](https://lemonsqueezy.com) · [☁️ Vercel](https://vercel.com)
+<img src="assets/dashboard_preview.png" alt="The MeetMind dashboard" width="100%">
 
 </div>
 
----
+<img src="docs/media/divider.svg" width="100%" alt="">
 
-## ✦ Genel Bakış
+## Features
 
-**MeetMind**, toplantı kayıtlarınızı (ses/video) saniyeler içinde yüksek doğrulukla yazıya döken, ana kararları özetleyen, toplantı aksiyon maddelerini (görevleri) ilgili kişilere atayan ve katılımcılara otomatik takip e-postası gönderen **bütünleşik bir yapay zeka toplantı asistanıdır**.
+| | |
+|---|---|
+| **Transcription** | Whisper-based transcription for Turkish and English recordings. |
+| **Summary and decisions** | A language model turns the transcript into a summary, the decisions taken and an action list. |
+| **Action items** | Prioritise tasks (low, medium, high, urgent), assign them and track their status. |
+| **Follow-up email** | One click sends the meeting output to every participant through Resend. |
+| **Plans and billing** | Free, Pro and Team plans with Lemon Squeezy checkout. |
+| **Realtime** | Supabase Realtime pushes database changes straight to the interface. |
+| **TR / EN** | Full localisation with `next-intl`, mobile-first layout. |
 
-Proje, modern ve yüksek performanslı bir monorepo yapısı (Turborepo) ile tasarlanmış olup Next.js tabanlı frontend arayüzü **Vercel** üzerinde, arka plan işlemci servisi (Express + BullMQ + Redis) ise **Ubuntu/Docker** altyapısında çalışmaktadır.
+<img src="assets/features_preview.png" alt="Feature overview" width="100%">
 
-<div align="center">
-<img src="assets/features_preview.png" alt="Özellikler Önizleme" width="80%" />
-</div>
+<img src="docs/media/divider.svg" width="100%" alt="">
 
----
-
-## ⚡ Öne Çıkan Özellikler
-
-| Özellik | Açıklama |
-|--------|----------|
-| 🎙️ **Otomatik Transkripsiyon** | OpenAI Whisper altyapısıyla Türkçe ve İngilizce dillerinde %95+ doğruluk oranı. |
-| 📊 **Akıllı Karar & Özet** | GPT-4o entegrasyonuyla toplantı özeti, alınan kararlar ve aksiyon listesi oluşturma. |
-| ✅ **Aksiyon Maddesi Takibi** | Görevleri önceliklendirip (Düşük, Orta, Yüksek, Acil) kişilere atama ve durum takibi yapma. |
-| ✉️ **Otomatik Takip E-postası** | Resend entegrasyonuyla tek tıkla tüm katılımcılara toplantı çıktılarını e-posta ile ulaştırma. |
-| 💳 **Abonelik & Ödeme** | Lemon Squeezy entegrasyonu ile Free, Pro ve Team planları için dinamik ödeme altyapısı. |
-| 🌍 **Çok Dilli Destek** | `next-intl` altyapısı ile tam kapsamlı Türkçe ve İngilizce yerelleştirme (i18n). |
-| 🔔 **Gerçek Zamanlı Güncelleme**| Supabase Realtime ile veritabanı güncellemelerinin anlık olarak arayüze yansıması. |
-| 📱 **Mobil Öncelikli Tasarım** | Mobil cihazlarda %100 uyumlu off-canvas sidebar, overlay ve optimize edilmiş performans. |
-
-<div align="center">
-<img src="assets/dashboard_preview.png" alt="MeetMind Dashboard" width="80%" />
-</div>
-
----
-
-## 🗂️ Veri Akışı ve Mimari
-
-Tüm ses işleme, transkripsiyon ve analiz işlemleri arka plan kuyruğu (BullMQ + Redis) vasıtasıyla asenkron şekilde yürütülür ve kullanıcılara Supabase Realtime üzerinden anlık bildirim gönderilir.
+## Architecture
 
 ```mermaid
-graph TD
-    Client(Next.js Web Client - Vercel) -->|1. Upload Audio| Storage(Supabase Storage)
-    Client -->|2. Enqueue Job| WorkerAPI(Worker Express API - Ubuntu)
-    WorkerAPI -->|3. Add Task| Redis[(ioredis / BullMQ)]
-    Redis -->|4. Process| Worker(Queue Processor)
-    Worker -->|5. Transcribe| OpenAI[OpenAI Whisper & GPT-4o]
-    Worker -->|6. Save Data| DB[(Supabase PostgreSQL)]
-    Worker -->|7. Notify| Resend[Resend Email API]
-    DB -->|8. Realtime Update| Client
+flowchart LR
+  U[User · Next.js on Vercel] --> UP[Upload recording]
+  UP --> ST[(Supabase Storage)]
+  UP --> Q[BullMQ queue · Redis]
+  Q --> W[apps/worker · Express]
+  W --> T[Transcribe] --> S[Summarise · actions]
+  S --> DB[(Supabase Postgres)]
+  DB -- realtime --> U
+  S --> R[Resend · follow-up mail]
+  U --> LS[Lemon Squeezy · plans]
 ```
 
-1. **Ses Yükleme:** Kullanıcı tarayıcı üzerinden ses dosyasını Supabase Storage'a yükler.
-2. **Kuyruk Kaydı:** Web uygulaması, API vasıtasıyla Worker API'ye yeni bir iş (job) ekler.
-3. **Redis & BullMQ:** İşlem kuyruğuna alınan ses dosyaları sırasıyla işlenir.
-4. **Yapay Zeka Analizleri:** OpenAI Whisper ses dosyasını yazıya döker; GPT-4o özetler ve aksiyon maddelerini çıkarır.
-5. **Kayıt ve Bilgilendirme:** Çıktılar Supabase PostgreSQL veritabanına kaydedilir ve Resend ile katılımcılara e-posta gönderilir.
-6. **Realtime Senkronizasyon:** Değişiklikler Supabase Realtime kanalıyla arayüze anında yansır.
+The web app runs on Vercel; the background worker (Express, BullMQ and Redis) runs in Docker on a separate server.
 
----
+<img src="docs/media/divider.svg" width="100%" alt="">
 
-## 📊 Entegrasyon Kapsamı
+## Türkçe özet
 
-> MeetMind, uçtan uca toplantı yönetimi için 4 büyük API ile entegre çalışır.
+**MeetMind**, toplantı kayıtlarını saniyeler içinde yazıya döken, alınan kararları özetleyen ve aksiyon maddelerini ilgili kişilere atayan bir yapay zekâ toplantı asistanı. Tek tıkla tüm katılımcılara toplantı çıktısını e-posta ile gönderiyor. Next.js arayüzü Vercel'de, arka plan işçisi (Express + BullMQ + Redis) Docker ile ayrı bir sunucuda çalışıyor; Free, Pro ve Team planları var.
 
-| Entegrasyon | Ne için kullanılır | Teknoloji / SDK |
-|-------------|--------------------|-----------------|
-| **Supabase** | Auth, PostgreSQL Veritabanı, Realtime veri güncelleme ve Ses Depolama (Storage) | `@supabase/supabase-js`, `@supabase/ssr` |
-| **OpenAI** | Whisper-1 ile ses transkripsiyonu ve GPT-4o ile akıllı özet/aksiyon madde analizi | `openai` resmi Node.js SDK |
-| **Resend** | Katılımcılara otomatik toplantı özeti ve aksiyon e-postaları gönderimi | `resend` resmi API |
-| **Lemon Squeezy** | Premium planlar, abonelik yönetimi ve faturalandırma işlemleri | `lemon-squeezy` SDK |
+<img src="docs/media/divider.svg" width="100%" alt="">
 
----
+## Development
 
-## 🛠️ Teknoloji Yığını
-
-```
-Monorepo Yönetimi →  Turborepo (pnpm/npm)
-Web Arayüzü       →  Next.js 14.2 (App Router) · React 18 · TypeScript · Zustand
-Arka Plan Worker   →  Node.js · Express · BullMQ · ioredis
-Stil & Animasyon   →  Tailwind CSS v3 · Framer Motion · Geist Display & Mono yazı tipleri
-Veritabanı         →  Supabase PostgreSQL · Realtime · Storage
-Yerelleştirme      →  next-intl (TR / EN)
-Dağıtım (Deploy)   →  Vercel (Frontend) · Docker & Compose (Worker / Redis)
-```
-
----
-
-## 📐 Proje Yapısı
-
-```
-MeetMind/
-├── apps/
-│   ├── web/                 # Next.js 14 Web Arayüzü (Vercel)
-│   │   ├── app/             # API rotaları, locale sayfaları ve yerelleştirilmiş sayfalar
-│   │   ├── components/      # layout (header, sidebar, nav), meetings, ui bileşenleri
-│   │   ├── stores/          # global durum yönetimi (Zustand ui-store, vb.)
-│   │   ├── hooks/           # custom React hook'ları
-│   │   ├── lib/             # supabase, navigation ve utils helpers
-│   │   └── tailwind.config.ts # renk paleti ve premium animasyon tanımları
-│   └── worker/              # Arka plan ses/AI işleme servisi (Docker/Ubuntu)
-│       ├── src/
-│       │   ├── processors/  # transkripsiyon ve özet (Whisper, GPT-4o) işleyicileri
-│       │   ├── queues/      # BullMQ kuyruk yapılandırmaları
-│       │   └── routes/      # Express API yönlendirmeleri
-├── docker/                  # Worker & Redis docker-compose dosyaları
-├── supabase/                # Supabase veritabanı şemaları, migration'lar ve RLS politikaları
-├── assets/                  # Ekran görüntüleri ve statik görseller
-└── package.json             # Monorepo bağımlılık tanımları
-```
-
----
-
-## 🚀 Kurulum ve Başlangıç
-
-### Gereksinimler
-- Node.js `>= 20`
-- Docker & Docker Compose
-- Supabase, OpenAI, Resend ve Lemon Squeezy hesapları / API anahtarları
-
-### 1. Bağımlılıkların Yüklenmesi
-Monorepo yapısındaki tüm bağımlılıkları yüklemek için kök dizinde çalıştırın:
-```bash
+```sh
 npm install
+cp .env.example .env         # Supabase, AI, Resend, Lemon Squeezy, Redis
+npm run dev                  # turbo: web + worker
+npm run type-check
+npm run build
 ```
 
-### 2. Ortam Değişkenleri
-Kök dizindeki `.env.example` dosyasını `.env` olarak kopyalayarak oluşturun ve gerekli değişkenleri girin:
-- `DATABASE_URL` (Supabase Postgres)
-- `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `OPENAI_API_KEY`
-- `RESEND_API_KEY`
-- `LEMON_SQUEEZY_API_KEY`
-
-### 3. Veritabanı Şemalarının Yüklenmesi
-Supabase CLI aracılığıyla yerel veya uzak veritabanına şemaları gönderin:
-```bash
-# Supabase oturumu açın
-npx supabase login
-
-# Projenizi bağlayın
-npx supabase link --project-ref <supabase-project-id>
-
-# Veritabanını güncelleyin
-npx supabase db push
 ```
-
-### 4. Geliştirme Ortamını Başlatma
-Frontend arayüzünü ve arka plan worker servisini yerel ortamda çalıştırmak için:
-```bash
-npm run dev
+apps/web/       Next.js app (dashboard, meetings, billing, i18n)
+apps/worker/    Express + BullMQ processor
+supabase/       migrations and seed
+docker/         worker container
 ```
-- **Web Arayüzü:** `http://localhost:3000`
-- **Worker API:** `http://localhost:3002`
-
-### 5. Docker ile Worker Çalıştırma
-Üretim ortamında (production) worker ve Redis'i Docker üzerinde başlatmak için:
-```bash
-docker compose -f docker/docker-compose.yml build
-docker compose -f docker/docker-compose.yml up -d
-```
-
----
 
 <div align="center">
-
-MeetMind, verimli toplantılar için ❤️ ile tasarlandı · **[kutluhangil](https://github.com/kutluhangil)**
-
-<br />
-
-*Beğendiyseniz projeye bir ⭐ bırakmayı unutmayın.*
-
+<br>
+<a href="https://github.com/kutluhangil"><img src="docs/media/signature.svg" width="100%" alt="Built by kutluhangil"></a>
+<sub>Less note-taking, more deciding.</sub>
 </div>
