@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { isDemoUser, demoForbiddenResponse } from '@/lib/demo';
 
 const FREE_PLAN_LIMIT = 5;
 
@@ -8,6 +9,7 @@ export async function GET(req: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (isDemoUser(user)) return demoForbiddenResponse();
 
   const { searchParams } = new URL(req.url);
   const page = parseInt(searchParams.get('page') ?? '1');
@@ -39,6 +41,7 @@ export async function POST(req: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (isDemoUser(user)) return demoForbiddenResponse();
 
   // Check plan limits
   const { data: planData } = await admin.rpc('get_user_plan', { p_user_id: user.id });
@@ -91,12 +94,14 @@ export async function POST(req: NextRequest) {
 
   // Enqueue transcription job — skip if file isn't uploaded yet
   if (body.audioFilePath === '__pending__') {
-    return NextResponse.json({ meeting }, { status: 201 });
+    return NextResponse.json({ meeting, workerQueued: false }, { status: 201 });
   }
 
+  let workerQueued = false;
+  let warning: string | undefined;
   const workerUrl = `${process.env.WORKER_INTERNAL_URL ?? 'http://localhost:3002'}/enqueue`;
   try {
-    await fetch(workerUrl, {
+    const enqueueRes = await fetch(workerUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -115,13 +120,24 @@ export async function POST(req: NextRequest) {
       }),
     });
 
-    await supabase
-      .from('meetings')
-      .update({ status: 'queued' })
-      .eq('id', meeting.id);
-  } catch {
-    // Worker enqueue failed — meeting stays in 'pending', can be retried
+    if (enqueueRes.ok) {
+      await supabase
+        .from('meetings')
+        .update({ status: 'queued' })
+        .eq('id', meeting.id);
+      workerQueued = true;
+    } else {
+      const errText = await enqueueRes.text().catch(() => '');
+      console.error('[meetings POST] Worker enqueue failed:', enqueueRes.status, errText);
+      warning = 'Meeting created, but transcription worker returned an error. You can retry later.';
+    }
+  } catch (err) {
+    console.error('[meetings POST] Worker unreachable:', err);
+    warning = 'Meeting created, but transcription worker is unreachable. You can retry later.';
   }
 
-  return NextResponse.json({ meeting }, { status: 201 });
+  return NextResponse.json(
+    { meeting, workerQueued, ...(warning ? { warning } : {}) },
+    { status: 201 }
+  );
 }

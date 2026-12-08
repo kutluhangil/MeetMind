@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { isDemoUser, demoForbiddenResponse } from '@/lib/demo';
 
 interface RouteContext {
   params: {
@@ -18,6 +19,9 @@ export async function GET(
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (isDemoUser(user)) {
+    return demoForbiddenResponse();
   }
 
   // Fetch message history for this meeting
@@ -44,6 +48,9 @@ export async function POST(
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (isDemoUser(user)) {
+    return demoForbiddenResponse();
   }
 
   const body = await req.json() as { content: string };

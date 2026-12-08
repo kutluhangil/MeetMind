@@ -36,3 +36,7 @@ npm-debug.log*
 docker/nginx/sites/*.key
 docker/nginx/sites/*.crt
 .vercel
+
+# Server deploy secrets
+deploy/.env
+deploy/tunnel.env

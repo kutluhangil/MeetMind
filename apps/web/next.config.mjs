@@ -4,6 +4,7 @@ const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: process.env.NEXT_STANDALONE ? 'standalone' : undefined,
   reactStrictMode: true,
   poweredByHeader: false,
 
@@ -13,6 +14,15 @@ const nextConfig = {
       { protocol: 'https', hostname: 'avatars.githubusercontent.com' },
       { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
     ],
+  },
+
+  async rewrites() {
+    return [
+      {
+        source: '/sitemap.xml',
+        destination: '/api/sitemap',
+      },
+    ];
   },
 
   // Suppress ESLint during builds (no ESLint config in this project)

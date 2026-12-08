@@ -23,6 +23,11 @@ export function InviteForm() {
         body: JSON.stringify({ email }),
       });
       if (!res.ok) throw new Error(await res.text());
+      const data = await res.json() as { invited?: boolean; warning?: string };
+      if (data.invited === false) {
+        addToast({ message: data.warning || t('inviteError'), type: 'info' });
+        return;
+      }
       addToast({ message: t('inviteSent'), type: 'success' });
       setEmail('');
     } catch {

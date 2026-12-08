@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { isDemoUser, demoForbiddenResponse } from '@/lib/demo';
 
 export async function POST(
   req: NextRequest,
@@ -10,6 +11,7 @@ export async function POST(
   const admin = createAdminClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (isDemoUser(user)) return demoForbiddenResponse();
 
   // Verify meeting belongs to user (admin client bypasses RLS)
   const { data: meeting } = await supabase
@@ -49,7 +51,7 @@ export async function POST(
   // Enqueue email job via worker
   const workerUrl = `${process.env.WORKER_INTERNAL_URL ?? 'http://localhost:3002'}/enqueue`;
   try {
-    await fetch(workerUrl, {
+    const workerRes = await fetch(workerUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -67,9 +69,30 @@ export async function POST(
         },
       }),
     });
-  } catch {
-    // Worker unreachable — email stays pending, can be retried
+
+    if (!workerRes.ok) {
+      const errText = await workerRes.text().catch(() => '');
+      console.error('[send-email POST] Worker enqueue failed:', workerRes.status, errText);
+      return NextResponse.json(
+        {
+          emailLogId: emailLog.id,
+          workerQueued: false,
+          error: 'Email worker failed to queue the email.',
+        },
+        { status: 502 }
+      );
+    }
+  } catch (err) {
+    console.error('[send-email POST] Worker unreachable:', err);
+    return NextResponse.json(
+      {
+        emailLogId: emailLog.id,
+        workerQueued: false,
+        error: 'Email worker is currently unreachable.',
+      },
+      { status: 503 }
+    );
   }
 
-  return NextResponse.json({ emailLogId: emailLog.id });
+  return NextResponse.json({ emailLogId: emailLog.id, workerQueued: true });
 }

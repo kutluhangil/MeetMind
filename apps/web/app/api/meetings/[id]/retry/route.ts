@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { isDemoUser, demoForbiddenResponse } from '@/lib/demo';
 
 export async function POST(
   _req: NextRequest,
@@ -8,10 +9,11 @@ export async function POST(
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (isDemoUser(user)) return demoForbiddenResponse();
 
   const { data: meeting } = await supabase
     .from('meetings')
-    .select('audio_file_path, language, status')
+    .select('audio_file_path, language, status, template_type')
     .eq('id', params.id)
     .eq('user_id', user.id)
     .single();
@@ -45,16 +47,35 @@ export async function POST(
           audioFilePath: meeting.audio_file_path,
           language: meeting.language ?? 'auto',
           userId: user.id,
+          templateType: meeting.template_type ?? 'general',
         },
       }),
     });
 
-    if (enqueueRes.ok) {
-      await supabase.from('meetings').update({ status: 'queued' }).eq('id', params.id);
+    if (!enqueueRes.ok) {
+      const errText = await enqueueRes.text().catch(() => '');
+      console.error('[meetings/retry POST] Worker enqueue failed:', enqueueRes.status, errText);
+      return NextResponse.json(
+        {
+          success: false,
+          workerQueued: false,
+          warning: 'Transcription worker failed to queue retry. Meeting remains pending.',
+        },
+        { status: 502 }
+      );
     }
-  } catch {
-    // Worker unreachable — meeting stays in 'pending', can be retried later
-  }
 
-  return NextResponse.json({ success: true });
+    await supabase.from('meetings').update({ status: 'queued' }).eq('id', params.id);
+    return NextResponse.json({ success: true, workerQueued: true });
+  } catch (err) {
+    console.error('[meetings/retry POST] Worker unreachable:', err);
+    return NextResponse.json(
+      {
+        success: false,
+        workerQueued: false,
+        warning: 'Transcription worker is currently unreachable. Meeting remains pending.',
+      },
+      { status: 503 }
+    );
+  }
 }

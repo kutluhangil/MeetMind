@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { isDemoUser, demoForbiddenResponse } from '@/lib/demo';
 
 export async function GET(
   _req: NextRequest,
@@ -43,6 +44,7 @@ export async function PATCH(
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (isDemoUser(user)) return demoForbiddenResponse();
 
   const body = await req.json() as Record<string, unknown>;
   const audioFilePath = body.audioFilePath as string | undefined;
@@ -66,7 +68,11 @@ export async function PATCH(
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   // When a real audio file path is provided, enqueue transcription
+  let workerQueued: boolean | undefined;
+  let warning: string | undefined;
+
   if (audioFilePath && audioFilePath !== '__pending__') {
+    workerQueued = false;
     const workerUrl = `${process.env.WORKER_INTERNAL_URL ?? 'http://localhost:3002'}/enqueue`;
     try {
       const enqueueRes = await fetch(workerUrl, {
@@ -89,13 +95,23 @@ export async function PATCH(
       });
       if (enqueueRes.ok) {
         await supabase.from('meetings').update({ status: 'queued' }).eq('id', params.id);
+        workerQueued = true;
+      } else {
+        const errText = await enqueueRes.text().catch(() => '');
+        console.error('[meetings PATCH] Worker enqueue failed:', enqueueRes.status, errText);
+        warning = 'Meeting updated, but transcription worker returned an error. You can retry later.';
       }
-    } catch {
-      // Worker unreachable — meeting stays in 'pending', can be retried
+    } catch (err) {
+      console.error('[meetings PATCH] Worker unreachable:', err);
+      warning = 'Meeting updated, but transcription worker is unreachable. You can retry later.';
     }
   }
 
-  return NextResponse.json({ meeting });
+  return NextResponse.json({
+    meeting,
+    ...(workerQueued !== undefined ? { workerQueued } : {}),
+    ...(warning ? { warning } : {}),
+  });
 }
 
 export async function DELETE(
@@ -105,6 +121,7 @@ export async function DELETE(
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (isDemoUser(user)) return demoForbiddenResponse();
 
   const { error } = await supabase
     .from('meetings')

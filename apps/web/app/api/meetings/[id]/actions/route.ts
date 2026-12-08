@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { isDemoUser, demoForbiddenResponse } from '@/lib/demo';
 import type { ActionItemStatus, ActionItemPriority } from '@/types/database';
 
 export async function POST(
@@ -9,6 +10,7 @@ export async function POST(
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (isDemoUser(user)) return demoForbiddenResponse();
 
   const body = await req.json() as {
     title: string;
@@ -46,6 +48,7 @@ export async function PATCH(
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (isDemoUser(user)) return demoForbiddenResponse();
 
   const body = await req.json() as {
     actionId: string;

@@ -37,6 +37,27 @@ export default async function MeetingDetailPage({
       ]
     };
     
+    const mockActionItems: ActionItem[] = [
+      {
+        id: '1',
+        meeting_id: mockMeeting.id,
+        user_id: 'demo-user',
+        title: 'Demo modunu keşfet',
+        description: null,
+        assignee_name: null,
+        assignee_email: null,
+        assignee_id: null,
+        status: 'completed',
+        priority: 'medium',
+        due_date: null,
+        completed_at: mockMeeting.created_at,
+        ai_extracted: true,
+        confidence: 1,
+        created_at: mockMeeting.created_at,
+        updated_at: mockMeeting.created_at,
+      },
+    ];
+    
     return (
       <div className="px-4 py-6 sm:p-6 max-w-4xl mx-auto space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -57,7 +78,7 @@ export default async function MeetingDetailPage({
           <h2 className="text-xs font-semibold text-phosphor uppercase tracking-wide mb-3">
             {t('sections.actions')}
           </h2>
-          <ActionListWrapper meetingId={mockMeeting.id} initialItems={[{ id: '1', meeting_id: mockMeeting.id, user_id: 'demo', content: 'Demo modunu keşfet', status: 'completed', assignee: null, due_date: null, created_at: new Date().toISOString() } as any]} />
+          <ActionListWrapper meetingId={mockMeeting.id} initialItems={mockActionItems} />
         </div>
 
         <div>

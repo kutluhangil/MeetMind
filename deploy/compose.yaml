@@ -1,0 +1,102 @@
+name: meetmind
+
+services:
+  redis:
+    image: redis:7-alpine
+    user: "999:999"
+    command: >
+      sh -c 'exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes --maxmemory 384mb --maxmemory-policy noeviction'
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    env_file: .env
+    volumes:
+      - /srv/data/apps/meetmind/redis:/data
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    healthcheck:
+      test: ['CMD', 'sh', '-c', 'redis-cli -a "$$REDIS_PASSWORD" ping | grep -q PONG']
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+  worker:
+    image: node:22-alpine
+    user: "1000:1000"
+    working_dir: /app
+    command: node dist/index.js
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      TMP_DIR: /tmp/meetmind
+      PATH: /app/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    volumes:
+      - /srv/data/apps/meetmind/worker:/app:ro
+      - /srv/data/apps/meetmind/worker-tmp:/tmp/meetmind
+    depends_on:
+      redis:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1536m
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3002/health').then(r=>process.exit(r.status===200?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+  web:
+    image: node:22-alpine
+    user: "1000:1000"
+    working_dir: /app
+    command: node apps/web/server.js
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      WORKER_INTERNAL_URL: http://worker:3002
+    volumes:
+      - /srv/data/apps/meetmind/web:/app:ro
+      - /srv/data/apps/meetmind/cache:/app/apps/web/.next/cache
+    depends_on:
+      worker:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 768m
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 25s
+      retries: 3
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.11.2
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --url http://web:3000
+    env_file: tunnel.env
+    depends_on:
+      web:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+
+networks:
+  default:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.200.5.0/28
